@@ -63,3 +63,9 @@ This adds a separate Google-account login path for native testing; the private C
 5. Install both builds. Verify Google login/cancel/wrong account/signed out, app resume and session refresh, two independent accounts' invite/accept/confirm, cross-device chat, mood, Plans/calendar, daily answers, memories, and unpair access revocation. Verify keyboard, safe area, back navigation and app restart on both physical devices. Only call real device testing complete after both pass.
 
 Outstanding outside the first internal preview: shared anniversary/settings, delivery/push/background reminders, native security review, real calls and playlists, media, account retention/deletion/export and store readiness (including applicable Apple sign-in requirements). This is not a production launch.
+
+## Home carousel and anniversary
+
+Swipe or tap dots/arrows to see the next anniversary, next confirmed plan and last completed date. Each partner proposes a relationship start date in Us > Relationship settings. Only matching proposals establish or revise it; the previous agreed date remains until both approve a change. The calendar shows days together and days until the next anniversary in the viewer's local calendar; Feb 29 anniversaries fall on Feb 28 in non-leap years. No fake anniversary is seeded. The photo override is opt-in for the private web development preview only: build with EXPO_PUBLIC_LOVAS_PRIVATE_HERO=1 and EXPO_PUBLIC_LOVAS_DEV_PROXY=1, then copy an authorized private PNG to private-hero.png in the temporary export directory outside Git. Never commit personal photos or enable this override in a distributed build. Native builds retain the original illustrative cover until private per-couple photo handling is implemented.
+
+Run bash scripts/test-anniversary.sh, the anniversary unit test in apps/mobile, and test-ui.mjs --anniversary --features --plans --us against a local private preview.
