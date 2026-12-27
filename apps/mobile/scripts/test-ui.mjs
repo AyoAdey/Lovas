@@ -62,7 +62,18 @@ try{
   await a.getByRole('button',{name:'Decline plan'}).waitFor({timeout:15000});await a.getByRole('button',{name:'Decline plan'}).click();await b.getByText('AWAITING PARTNER',{exact:true}).waitFor({state:'hidden',timeout:15000});await b.getByRole('button',{name:'Show past and closed plans'}).click();await b.getByText('DECLINED',{exact:true}).waitFor();
   console.log('PASS: date idea proposal, bilateral acceptance, confirmed calendar, private reminder, reschedule requires new consent, Home next plan, cancellation and decline');
  }
- await b.getByText('Us',{exact:true}).click();await b.getByRole('button',{name:'Leave relationship'}).click();await b.getByRole('button',{name:'Yes, leave relationship'}).click();
+ if(process.argv.includes('--us')){
+  await a.getByText('Us',{exact:true}).click();await b.getByText('Us',{exact:true}).click();
+  await a.getByLabel('Your daily answer').fill('A private answer');await a.getByRole('button',{name:'Submit my answer'}).click();
+  await b.getByText('Partner A has answered. Their response stays hidden until you answer.',{exact:true}).waitFor({timeout:15000});assert.equal(await b.getByText('A private answer',{exact:true}).count(),0);
+  await b.getByRole('button',{name:'Skip today'}).click();await b.getByText("You skipped today's question. No pressure; you can still answer today.",{exact:true}).waitFor();assert.equal(await b.getByText('A private answer',{exact:true}).count(),0);
+  await a.getByRole('button',{name:'Edit my answer'}).click();await a.getByLabel('Your daily answer').fill('A revised private answer');await a.getByRole('button',{name:'Submit my answer'}).click();await a.getByText('A revised private answer',{exact:true}).waitFor();assert.equal(await b.getByText('A revised private answer',{exact:true}).count(),0);
+  await b.getByLabel('Your daily answer').fill('B private answer');await b.getByRole('button',{name:'Submit my answer'}).click();await b.getByText('A revised private answer',{exact:true}).waitFor();await a.getByText('B private answer',{exact:true}).waitFor({timeout:15000});
+  await a.getByRole('button',{name:'Add a memory'}).click();await a.getByLabel('Memory title').fill('Rainy day coffee');await a.getByLabel('Memory note').fill('A lovely small moment');await a.getByRole('button',{name:'Share memory'}).click();await b.getByText('Rainy day coffee',{exact:true}).waitFor({timeout:15000});await b.getByText('A lovely small moment',{exact:true}).waitFor();assert.equal(await b.getByRole('button',{name:'Remove my memory'}).count(),0);
+  await a.getByRole('button',{name:'Remove my memory'}).click();await a.getByRole('button',{name:'Confirm remove memory'}).click();await b.getByText('Rainy day coffee',{exact:true}).waitFor({state:'hidden',timeout:15000});
+  console.log('PASS: questions hide until mutual reveal, skip and revise, shared memory and owner removal');
+ }
+ if(!process.argv.includes('--us')) await b.getByText('Us',{exact:true}).click();await b.getByRole('button',{name:'Leave relationship'}).click();await b.getByRole('button',{name:'Yes, leave relationship'}).click();
  await b.getByRole('button',{name:'Create private invitation'}).waitFor();await a.getByRole('button',{name:'Create private invitation'}).waitFor({timeout:15000});
  await a.getByText('Your space together').waitFor({state:'hidden'});await a.getByText('Hello from B',{exact:true}).waitFor({state:'hidden'});assert.deepEqual(errors,[]);
  console.log('PASS: unilateral unlink revokes both UI sessions, no page errors');

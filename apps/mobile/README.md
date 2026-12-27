@@ -38,3 +38,10 @@ Native devices still require independent validation before a pilot. Two independ
 - Tests: from the root run bash scripts/test-plans.sh. From apps/mobile run node scripts/test-plans-unit.mjs and LOVAS_TEST_WEB_URL=http://127.0.0.1:8081 node scripts/test-ui.mjs --features --plans against a current private preview.
 
 Production notification scheduling, device testing, history pagination, account lifecycle and retention review remain outside this implementation.
+
+## Us: daily questions and memories
+
+- A new prompt appears each UTC day. Both partners receive the same prompt. Each may submit, revise, or skip until both have submitted; after the reveal, answers are immutable. Unrevealed partner text is never returned by the API. The archive shows up to the 30 most recent mutually revealed prior days; a shared timezone preference and longer archive pagination remain future work.
+- Text memories are shared explicitly. A partner may record a memory for a past confirmed plan only once, after it occurred, or enter a standalone memory. Date memories use the confirmed plan's original timezone date. The timeline is sorted by occurrence date, not submission order. Only the person who shared a memory may remove it for both; copied content cannot be recalled. The feed is limited to 200 recent memories.
+- Active pair membership gates all question and memory access; neither direct table access nor former-pair access is allowed. This is not E2EE, and full retention/account deletion and media handling remain production work.
+- Run bash scripts/test-us.sh from the root for isolated database checks. Run LOVAS_TEST_WEB_URL=http://127.0.0.1:8081 node scripts/test-ui.mjs --features --plans --us from apps/mobile for the connected browser workflow.
