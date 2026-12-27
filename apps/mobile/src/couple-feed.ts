@@ -5,7 +5,7 @@ export type Message = {id:string;mine:boolean;body:string;sent_at:string};
 export type MoodName = 'Happy'|'Calm'|'Tired'|'Low'|'Stressed';
 export type Mood = {mine:boolean;mood:MoodName;note:string|null;shared_at:string;expires_at:string};
 export function readableError(e:unknown){return String((e as {message?:string})?.message??'Please try again');}
-export function useCoupleFeed<T>(rpcName:'lovas_messages'|'lovas_moods'){
+export function useCoupleFeed<T>(rpcName:'lovas_messages'|'lovas_moods'|'lovas_plans'){
  const {session,state}=useSession(); const pair=state?.couple_id;const key=pair&&session?.user.id?session.user.id+':'+pair:null;
  const [snapshot,setSnapshot]=useState<{key:string;rows:T[]}|null>(null);
  const [error,setError]=useState(''); const seq=useRef(0); const active=useRef(false);

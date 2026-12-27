@@ -7,7 +7,7 @@ const root=resolve(process.argv[2]??'dist');
 const origins=new Set(['http://127.0.0.1:'+port,'http://localhost:'+port]);
 if(process.env.CODESPACE_NAME&&process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) origins.add('https://'+process.env.CODESPACE_NAME+'-'+port+'.'+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN);
 const auth=new Map([['/auth/v1/otp','POST'],['/auth/v1/verify','POST'],['/auth/v1/token','POST'],['/auth/v1/logout','POST'],['/auth/v1/user','GET']]);
-const rpcs=new Set(['lovas_profile','lovas_state','lovas_create_invite','lovas_preview_invite','lovas_accept_invite','lovas_confirm_invite','lovas_cancel_invite','lovas_leave','lovas_messages','lovas_send_message','lovas_moods','lovas_share_mood','lovas_withdraw_mood']);
+const rpcs=new Set(['lovas_profile','lovas_state','lovas_create_invite','lovas_preview_invite','lovas_accept_invite','lovas_confirm_invite','lovas_cancel_invite','lovas_leave','lovas_messages','lovas_send_message','lovas_moods','lovas_share_mood','lovas_withdraw_mood','lovas_plans','lovas_plan_propose','lovas_plan_reschedule','lovas_plan_respond','lovas_plan_cancel','lovas_plan_reminder']);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
 function fail(res,status,msg){res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify({message:msg}));}
 const server=http.createServer(async(req,res)=>{

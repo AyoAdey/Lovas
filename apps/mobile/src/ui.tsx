@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export const colors={paper:'#fff7f5',ink:'#392529',muted:'#775e63',accent:'#a23555',card:'#ffffff',line:'#e8cdd4'};
-export function Screen({children}:React.PropsWithChildren){return <SafeAreaView style={s.safe}><ScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={s.page}><View style={s.container}>{children}</View></ScrollView></SafeAreaView>}
+export function Screen({children,scrollToTopKey}:React.PropsWithChildren<{scrollToTopKey?:number}>){const scroll=React.useRef<React.ComponentRef<typeof ScrollView>>(null);React.useEffect(()=>{if(scrollToTopKey!==undefined)scroll.current?.scrollTo({y:0,animated:true});},[scrollToTopKey]);return <SafeAreaView style={s.safe}><ScrollView ref={scroll} keyboardShouldPersistTaps='handled' contentContainerStyle={s.page}><View style={s.container}>{children}</View></ScrollView></SafeAreaView>}
 export function Heading({children}:React.PropsWithChildren){return <Text accessibilityRole='header' style={s.title}>{children}</Text>}
 export function Body({children}:React.PropsWithChildren){return <Text style={s.body}>{children}</Text>}
 export function Card({children}:React.PropsWithChildren){return <View style={s.card}>{children}</View>}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {parseLocalPlan,localDateKey,localTime,monthDays,upcomingPlans,reminderDue} from '../src/plans.ts';
+const t=Date.UTC(2026,0,1);
+assert.equal(localDateKey(new Date(2028,1,29)),'2028-02-29');assert.equal(localTime(new Date(2028,1,29,9,5)),'09:05');
+for(const d of ['2027-02-29','2027-13-01','2027-04-31','2027-1-01'])assert.throws(()=>parseLocalPlan(d,'19:00',t));
+assert.throws(()=>parseLocalPlan('2027-01-01','25:00',t));assert.throws(()=>parseLocalPlan('2025-01-01','12:00',t));
+assert.equal(Date.parse(parseLocalPlan('2028-02-29','19:00',t)),new Date(2028,1,29,19).getTime());
+assert.equal(monthDays(2028,1).filter(Boolean).length,29);assert.equal(monthDays(2027,1).filter(Boolean).length,28);
+const plan={id:'a',revision:1,title:'Date',status:'confirmed',starts_at:new Date(t+1800000).toISOString(),timezone:'UTC',mine:true,location:null,note:null,reminder_minutes:60};
+assert.ok(reminderDue(plan,t));assert.equal(reminderDue({...plan,status:'proposed'},t),false);assert.equal(reminderDue({...plan,reminder_minutes:null},t),false);assert.equal(reminderDue(plan,t+1800000),false);
+assert.deepEqual(upcomingPlans([{...plan,status:'proposed'},{...plan,id:'b',starts_at:new Date(t-1).toISOString()},plan],t).map(p=>p.id),['a']);
+console.log('PASS: local date/time validation, leap-year calendar, confirmed upcoming filter and reminder timing');

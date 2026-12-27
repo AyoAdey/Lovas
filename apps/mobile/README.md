@@ -6,7 +6,7 @@ An independent Expo app; the original browser concept remains at the repository 
 2. Copy .env.example to .env.local with the **development** project URL and anon/publishable key only. Never expose service-role keys. For email OTP instead of links, configure the Supabase magic-link template to include the six-digit {{ .Token }}. Use synthetic test accounts and configure mail delivery before testing.
 3. Apply the repository's pairing migration to a disposable development database only. Never apply it to a production project without review.
 4. Run npm run typecheck, then npx expo start --web (keep Codespaces forwarded port private). Browser sessions are memory-only. Native apps use SecureStore; native build/device validation is still required.
-5. Create accounts A and B in separate browsers/devices; each chooses their name. A creates and privately shares a token, B reviews and accepts, A confirms B. Both can now see their shared space; either can leave without the other's permission. Accounts C and D have no access to A/B. Chat and Home mood sharing now use authenticated database RPCs. Plans remains an explicit placeholder.
+5. Create accounts A and B in separate browsers/devices; each chooses their name. A creates and privately shares a token, B reviews and accepts, A confirms B. Both can now see their shared space; either can leave without the other's permission. Accounts C and D have no access to A/B. Chat, Home check-ins, and shared Plans use authenticated database RPCs.
 
 Before real users: validate hosted Supabase Auth and RLS with independent sessions; finalize deletion and retention, email abuse controls, native token storage, cross-device notification privacy, and encryption policy. This does not claim end-to-end encryption.
 
@@ -28,3 +28,13 @@ Native devices still require independent validation before a pilot. Two independ
 - Share or withdraw a mood with an optional note. It expires from the visible feed after 24 hours. Chat stores actual text messages with server timestamps and idempotent retries; only active members can read/write. The UI polls every 3 seconds while focused; it displays the latest 100 messages. Separate native-device testing, pagination, push, realtime subscriptions, deletion/retention policy, encryption decisions and production hardening remain outstanding.
 - For the UI test: install Chromium via npx playwright install --with-deps chromium from apps/mobile, then run LOVAS_TEST_WEB_URL=http://127.0.0.1:8081 node scripts/test-ui.mjs --features. Run node scripts/test-preview-guards.mjs to verify the private proxy rejects unexpected origins and disabled endpoints. Run bash scripts/test-communication.sh from the repo root for isolated adversarial SQL checks.
 - Stop the preview process and run npx supabase@2.122.1 stop when finished. Stop the Codespace when not needed.
+
+## Shared Plans
+
+- Browse date ideas even before pairing. After pairing, use an idea or create a custom title, date, local time, and optional location/note. Proposals count as the creator's consent, and only the other partner can accept or decline.
+- A revised proposal invalidates earlier confirmation; the old time is removed from the calendar until both agree on its current revision. Either partner can cancel a future proposal or confirmed plan. Closed and past plans appear in history.
+- Calendar lists confirmed plans only, grouped by the viewer's local day. Home shows the next confirmed future plan. Dates are persisted as UTC instants with the proposal's named timezone. Invalid/past input is rejected; ambiguous DST times use the device's normal local-time conversion.
+- Each partner can independently opt in to a 15-minute, one-hour or one-day reminder on a confirmed revision. The reminder appears in Home and Plans while the app is open and within the reminder window. No push/background scheduling yet; rescheduling/cancellation clears reminders for the previous revision.
+- Tests: from the root run bash scripts/test-plans.sh. From apps/mobile run node scripts/test-plans-unit.mjs and LOVAS_TEST_WEB_URL=http://127.0.0.1:8081 node scripts/test-ui.mjs --features --plans against a current private preview.
+
+Production notification scheduling, device testing, history pagination, account lifecycle and retention review remain outside this implementation.
