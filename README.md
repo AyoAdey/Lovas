@@ -1,5 +1,7 @@
 # Lovas
 
+**Actual application foundation:** see [apps/mobile](apps/mobile/README.md) for the Expo and Supabase development setup. The single-browser concept below remains intact.
+
 A single-browser demo for two people in a relationship. Chat and call, track your dates, keep a shared calendar and playlist, check in on each other's mood and count down to your anniversary.
 
 It's plain HTML, CSS and JavaScript. No frameworks, no build step and no install.

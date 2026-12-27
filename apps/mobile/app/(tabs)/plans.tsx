@@ -1,0 +1,1 @@
+import {Screen,Heading,Body,Card} from '../../src/ui';export default function Plans(){return <Screen><Heading>Plans</Heading><Card><Body>Shared dates and calendar will live here. Confirmed plans will require both partners' agreement.</Body></Card></Screen>}

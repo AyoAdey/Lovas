@@ -1,0 +1,1 @@
+import {Screen,Heading,Body,Card} from '../../src/ui';export default function Chat(){return <Screen><Heading>Chat</Heading><Card><Body>Private messages are not enabled in this foundation yet. There are no simulated messages or replies.</Body></Card></Screen>}

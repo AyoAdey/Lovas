@@ -1,0 +1,2 @@
+import { useSession } from '../../src/session';import {Screen,Heading,Body,Card} from '../../src/ui';
+export default function Home(){const {state}=useSession();return <Screen><Heading>Hi, {state?.name}</Heading><Card><Heading>Your space together</Heading><Body>Connected with {state?.partner_name}. Your partner confirmed the invitation.</Body></Card><Body>Shared moods, milestones and loved ones' gestures will appear here as those features are implemented.</Body></Screen>}

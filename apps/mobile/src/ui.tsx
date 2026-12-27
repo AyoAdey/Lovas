@@ -1,0 +1,12 @@
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+export const colors={paper:'#fff7f5',ink:'#392529',muted:'#775e63',accent:'#a23555',card:'#ffffff',line:'#e8cdd4'};
+export function Screen({children}:React.PropsWithChildren){return <SafeAreaView style={s.safe}><ScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={s.page}><View style={s.container}>{children}</View></ScrollView></SafeAreaView>}
+export function Heading({children}:React.PropsWithChildren){return <Text accessibilityRole='header' style={s.title}>{children}</Text>}
+export function Body({children}:React.PropsWithChildren){return <Text style={s.body}>{children}</Text>}
+export function Card({children}:React.PropsWithChildren){return <View style={s.card}>{children}</View>}
+export function Field(props:TextInputProps){return <TextInput placeholderTextColor={colors.muted} autoCapitalize='none' {...props} style={[s.field,props.style]}/>}
+export function Button({label,onPress,disabled=false,secondary=false}:{label:string;onPress:()=>void;disabled?:boolean;secondary?:boolean}){return <Pressable accessibilityRole='button' accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.button,secondary&&s.secondary,(disabled||pressed)&&{opacity:.55}]}><Text style={[s.buttonText,secondary&&{color:colors.accent}]}>{label}</Text></Pressable>}
+export function ErrorText({message}:{message:string}){return message?<Text accessibilityRole='alert' style={s.error}>{message}</Text>:null;}
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:colors.paper},page:{padding:24,paddingTop:36,alignItems:'center'},container:{width:'100%',maxWidth:460,gap:16},title:{color:colors.ink,fontSize:32,fontWeight:'700',letterSpacing:-.8},body:{color:colors.muted,fontSize:16,lineHeight:24},card:{backgroundColor:colors.card,borderWidth:1,borderColor:colors.line,borderRadius:20,padding:20,gap:14},field:{backgroundColor:'#fff',borderWidth:1,borderColor:colors.line,borderRadius:12,padding:14,color:colors.ink,fontSize:16},button:{backgroundColor:colors.accent,borderRadius:14,minHeight:48,padding:12,alignItems:'center',justifyContent:'center'},secondary:{backgroundColor:'#fff',borderColor:colors.line,borderWidth:1},buttonText:{fontSize:16,fontWeight:'600',color:'#fff'},error:{color:'#9b193c',fontSize:14}});
