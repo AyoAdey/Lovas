@@ -28,6 +28,17 @@
       "expo-secure-store",
       "expo-web-browser"
     ],
-    "scheme": "lovas"
+    "scheme": "lovas",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "86d03d78-4e4a-4160-ac8c-537051014caa"
+      }
+    },
+    "owner": "dataholicforce"
   }
 }
