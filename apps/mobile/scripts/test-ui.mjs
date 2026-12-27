@@ -1,0 +1,50 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const url=process.env.LOVAS_TEST_WEB_URL??'http://127.0.0.1:8098';
+const mail=process.env.LOVAS_TEST_MAIL_URL??'http://127.0.0.1:54324';
+for(const endpoint of [url,mail]) assert.ok(['127.0.0.1','localhost'].includes(new URL(endpoint).hostname),'Local test endpoints only');
+const browser=await chromium.launch({headless:true});
+const run=Date.now();
+const errors=[];
+async function otp(email){
+ for(let i=0;i<50;i++){
+  const inbox=await (await fetch(mail+'/api/v1/messages')).json();
+  const msg=inbox.messages?.find(m=>m.To?.some(t=>t.Address===email));
+  if(msg){const item=await (await fetch(mail+'/api/v1/message/'+msg.ID)).json();const code=(item.Text??'').match(/\b(\d{6})\b/)?.[1]??(item.HTML??'').match(/>(\d{6})</)?.[1];if(code)return code;}
+  await new Promise(r=>setTimeout(r,400));
+ }
+ throw new Error('No local verification code');
+}
+async function account(label,device){
+ const context=await browser.newContext({viewport:device,isMobile:true,hasTouch:true});
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const email='lovas-ui-'+run+'-'+label.toLowerCase().replaceAll(' ','-')+'@example.com';
+ await page.goto(url);await page.getByLabel('Email address').fill(email);await page.getByRole('button',{name:'Send email code'}).click();
+ await page.getByLabel('Email verification code').fill(await otp(email));await page.getByRole('button',{name:'Verify and continue'}).click();
+ await page.getByLabel('Display name').fill(label);await page.getByRole('button',{name:'Save profile'}).click();
+ await page.getByText('Hi, '+label,{exact:true}).waitFor();return {context,page};
+}
+try{
+ const {page:a}=await account('Partner A',{width:390,height:844});
+ const {page:b}=await account('Partner B',{width:412,height:915});
+ await a.getByRole('button',{name:'Create private invitation'}).click();
+ const code=await a.getByText(/^[0-9a-f]{64}$/).textContent();assert.ok(code);
+ await b.getByLabel('Invitation code').fill(code);await b.getByRole('button',{name:'Review invitation'}).click();
+ await b.getByText('Invitation from Partner A. Accept only if you recognize them.').waitFor();await b.getByRole('button',{name:'Accept invitation'}).click();
+ await b.getByText('Waiting for Partner A to confirm.').waitFor();assert.equal(await b.getByText('Your space together').count(),0);
+ await a.getByRole('button',{name:'Refresh status'}).click();await a.getByRole('button',{name:'Confirm partner'}).click();
+ await a.getByText('Connected with Partner B.',{exact:false}).waitFor();await b.getByText('Connected with Partner A.',{exact:false}).waitFor({timeout:15000});
+ console.log('PASS: two isolated browser contexts, real OTP, invitation, dual consent, connected home');
+ if(process.argv.includes('--features')){
+  await a.getByLabel('Optional shared note').fill('A good day');await a.getByRole('button',{name:'Share Happy'}).click();await b.getByText('Partner A is Happy',{exact:true}).waitFor({timeout:15000});await b.getByText('A good day',{exact:true}).waitFor();await a.getByRole('button',{name:'Withdraw my mood'}).click();await b.getByText('Partner A is Happy',{exact:true}).waitFor({state:'hidden',timeout:15000});
+  await a.getByText('Chat',{exact:true}).click();await b.getByText('Chat',{exact:true}).click();
+  await a.getByLabel('Message').fill('Hello from A');await a.getByRole('button',{name:'Send message'}).click();await b.getByText('Hello from A',{exact:true}).waitFor({timeout:15000});
+  await b.getByLabel('Message').fill('Hello from B');await b.getByRole('button',{name:'Send message'}).click();await a.getByText('Hello from B',{exact:true}).waitFor({timeout:15000});
+  console.log('PASS: real mood sharing and two-way chat between accounts');
+ }
+ await b.getByText('Us',{exact:true}).click();await b.getByRole('button',{name:'Leave relationship'}).click();await b.getByRole('button',{name:'Yes, leave relationship'}).click();
+ await b.getByRole('button',{name:'Create private invitation'}).waitFor();await a.getByRole('button',{name:'Create private invitation'}).waitFor({timeout:15000});
+ await a.getByText('Your space together').waitFor({state:'hidden'});await a.getByText('Hello from B',{exact:true}).waitFor({state:'hidden'});assert.deepEqual(errors,[]);
+ console.log('PASS: unilateral unlink revokes both UI sessions, no page errors');
+}catch(error){console.error(error.message);for(const c of browser.contexts())for(const p of c.pages())console.error('Page',p.url(),(await p.locator('body').innerText()).slice(0,600));process.exitCode=1;}
+finally{await browser.close();}

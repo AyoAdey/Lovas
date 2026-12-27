@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+const url=process.env.LOVAS_TEST_WEB_URL??'http://127.0.0.1:8081';
+assert.ok(['127.0.0.1','localhost'].includes(new URL(url).hostname));
+const test=async(path,status,opts={})=>assert.equal((await fetch(url+path,opts)).status,status,path);
+await test('/auth/v1/otp',403,{method:'POST',headers:{Origin:'https://evil.example'}});
+await test('/auth/v1/otp',403,{method:'POST',headers:{Origin:'https://localhost:8081'}});
+await test('/auth/v1/admin/users',404,{method:'POST'});
+await test('/rest/v1/messages',404);
+await test('/auth/v1/otp',400,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'fake@invalid.example'})});
+console.log('PASS: untrusted origin, unverified rewrite, admin endpoint, direct table and non-test email denied');
