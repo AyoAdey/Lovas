@@ -1,0 +1,11 @@
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": { "EXPO_PUBLIC_LOVAS_GOOGLE_AUTH": "1", "EXPO_PUBLIC_LOVAS_DEV_PROXY": "0" },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    }
+  }
+}

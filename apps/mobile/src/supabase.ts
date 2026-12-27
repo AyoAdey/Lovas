@@ -12,5 +12,5 @@ const storage = {
 };
 export const supabase = url && key ? createClient(url, key, { auth: {
   ...(Platform.OS === 'web' ? {} : { storage }),
-  persistSession: Platform.OS !== 'web', autoRefreshToken: true, detectSessionInUrl: false,
+  persistSession: Platform.OS !== 'web', autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce',
 }}) : null;

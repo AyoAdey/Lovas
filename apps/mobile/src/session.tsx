@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
+import { AppState, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 export type Invite = { id: string; owner: boolean; state: 'pending'|'accepted'; other_name: string|null; expires_at: string };
@@ -12,10 +13,14 @@ export function SessionProvider({children}: React.PropsWithChildren) {
   const [error,setError] = useState('');
   const seq = useRef(0);
   useEffect(() => {
-    if(!supabase){setLoading(false); return;}
+    const client=supabase;
+    if(!client){setLoading(false); return;}
     let alive = true;
-    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,s) => { if(alive){setSession(s);setLoading(false);} });
-    return () => {alive=false;subscription.unsubscribe();};
+    const {data:{subscription}} = client.auth.onAuthStateChange((_event,s) => { if(alive){setSession(s);setLoading(false);} });
+    const syncRefresh = (state: string) => { if(Platform.OS !== 'web') { if(state==='active') void client.auth.startAutoRefresh(); else void client.auth.stopAutoRefresh(); } };
+    syncRefresh(AppState.currentState ?? 'inactive');
+    const appSub = AppState.addEventListener('change', syncRefresh);
+    return () => {alive=false;subscription.unsubscribe(); appSub.remove(); if(Platform.OS !== 'web') void client.auth.stopAutoRefresh();};
   },[]);
   const uid = session?.user.id;
   const refresh = useCallback(async () => {
