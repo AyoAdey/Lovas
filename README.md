@@ -1,8 +1,22 @@
 # Lovas
 
-A private little app for two people in a relationship. Chat and call, track your dates, keep a shared calendar and playlist, check in on each other's mood and count down to your anniversary.
+A single-browser demo for two people in a relationship. Chat and call, track your dates, keep a shared calendar and playlist, check in on each other's mood and count down to your anniversary.
 
 It's plain HTML, CSS and JavaScript. No frameworks, no build step and no install.
+
+Browse the [features, flows and components](FEATURES.md) for every tab in the current demo.
+
+Read [Lovas through both partners’ eyes](COUPLES_UX.md) for a guided walkthrough and questions to discuss together.
+
+## Try the simulation
+
+In Codespaces, run `python3 -m http.server 8000 --bind 127.0.0.1` from the project root. Open port 8000 in the Ports panel and keep its visibility private.
+
+1. Open Settings to change the names and try the mood alert.
+2. Send a Chat message and wait about three seconds for a reply. Try the voice and video screens.
+3. Log a date in Dates and check Calendar. Completed dates stay in history.
+4. Answer the daily question in Us. Refresh immediately to see the simulated reply resume.
+5. Use Settings › Reset all data to return to the sample couple. This erases your changes.
 
 ## Open it
 
@@ -28,17 +42,20 @@ There's no server yet, so the partner side is acted out on your device:
 
 - the partner's chat replies, mood changes and love-question answers
 - voice and video calls (the screens work; no audio is sent)
+- music playback (the progress bar moves silently) and notifications
 - the Face ID lock (it's a tap to unlock, not real biometrics)
 
-Everything you enter is saved in **this browser only** (`localStorage`, key `lovas-v1`). It isn't sent anywhere, and two phones don't sync with each other.
+Changes are stored in **this browser only** (`localStorage`, key `lovas-v1`). Use sample data. Storage can be blocked or cleared, and two phones don't sync with each other.
 
 ## Project layout
 
 ```
+Lovas.html   compatibility redirect to index.html, keep the project files together
 index.html   page shell; loads styles.css and app.js
+couple.png   generated sample photo for the anniversary card
 styles.css   all styling, organised in numbered sections; colours and fonts live in :root
 app.js       all app logic, explained in the comment at the top of the file
-fonts/       Playfair Display, DM Sans and Dancing Script (SIL Open Font License), with their licences
+fonts/       Playfair Display, DM Sans and Dancing Script (SIL Open Font License), in WOFF2 format
 ```
 
 ### Where to change things
@@ -48,6 +65,18 @@ fonts/       Playfair Display, DM Sans and Dancing Script (SIL Open Font License
 - **Date ideas, love questions, partner replies:** the `IDEAS`, `QUESTIONS` and `REPLIES` lists in `app.js`.
 - **A screen's layout:** the `home()`, `chat()`, `dates()`, `calendar()` and `us()` functions in `app.js`.
 - **What a button does:** find its `data-a="..."` name in the screen, then the function with that name in `A` (actions). Forms work the same way with `data-f` and `F`.
+
+## Browser regression test
+
+With Node.js 22+ installed, run these commands from the repository root. Only tests need Playwright.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node --test tests/demo.test.cjs
+```
+
+The test uses an isolated browser profile. Set `DEMO_URL=http://127.0.0.1:8000/` to test a running preview instead of the local file.
 
 ## Ideas for next steps
 
@@ -59,4 +88,4 @@ fonts/       Playfair Display, DM Sans and Dancing Script (SIL Open Font License
 
 ## Credits
 
-Fonts: [Playfair Display](https://github.com/clauseggers/Playfair-Display), [DM Sans](https://github.com/googlefonts/dm-fonts) and [Dancing Script](https://github.com/impallari/DancingScript), all under the SIL Open Font License 1.1. Their licences are in `fonts/`.
+Fonts: [Playfair Display](https://github.com/clauseggers/Playfair-Display), [DM Sans](https://github.com/googlefonts/dm-fonts) and [Dancing Script](https://github.com/impallari/DancingScript), all under the SIL Open Font License 1.1. Their licences are in the repository root.
